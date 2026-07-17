@@ -1,0 +1,73 @@
+/* ══════════════════════════════
+   NEOBANK — AUTH PAGE
+   Login & Register
+══════════════════════════════ */
+
+.auth-wrap {
+  position:fixed; inset:0;
+  display:flex; align-items:center; justify-content:center;
+  background: var(--bg);
+  z-index:200;
+}
+
+/* Animated background orbs */
+.auth-wrap::before {
+  content:'';
+  position:fixed; inset:0;
+  background:
+    radial-gradient(ellipse 600px 400px at 20% 50%, rgba(79,255,176,0.05) 0%, transparent 70%),
+    radial-gradient(ellipse 400px 600px at 80% 30%, rgba(61,217,245,0.04) 0%, transparent 70%);
+  pointer-events:none;
+  z-index:0;
+}
+[data-theme="light"] .auth-wrap::before {
+  background:
+    radial-gradient(ellipse 600px 400px at 20% 50%, rgba(0,184,122,0.08) 0%, transparent 70%),
+    radial-gradient(ellipse 400px 600px at 80% 30%, rgba(0,153,204,0.06) 0%, transparent 70%);
+}
+
+.auth-box {
+  width:420px;
+  background: var(--surface);
+  border:1px solid var(--border);
+  border-radius:20px;
+  padding:40px;
+  box-shadow:0 0 80px rgba(79,255,176,0.08), var(--shadow);
+  position:relative; z-index:1;
+  animation: authIn .4s cubic-bezier(.175,.885,.32,1.275);
+}
+[data-theme="light"] .auth-box {
+  box-shadow:0 0 80px rgba(0,184,122,0.06), var(--shadow);
+}
+
+@keyframes authIn {
+  from { opacity:0; transform:scale(.96) translateY(12px); }
+  to   { opacity:1; transform:scale(1) translateY(0); }
+}
+
+.auth-logo {
+  font-family:'Syne', sans-serif;
+  font-size:26px; font-weight:800;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  background-clip:text;
+  margin-bottom:8px;
+}
+
+.auth-sub {
+  font-size:14px; color:var(--muted); margin-bottom:32px;
+}
+
+.auth-toggle {
+  text-align:center; margin-top:20px; font-size:13px; color:var(--muted);
+}
+.auth-toggle span {
+  color:var(--accent); cursor:pointer;
+}
+.auth-toggle span:hover { text-decoration:underline; }
+
+/* Theme toggle on auth page */
+.auth-theme-toggle {
+  position:absolute; top:20px; right:20px;
+  display:flex; align-items:center; gap:8px;
+}

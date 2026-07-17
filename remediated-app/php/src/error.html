@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>오류 발생 — NeoBank</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root, [data-theme="dark"] {
+            --bg: #0a0c10; --surface: #12151c; --surface2: #1a1e28;
+            --border: #252a38; --accent: #4fffb0; --accent2: #3dd9f5;
+            --accent3: #ff6b6b; --text: #e8eaf0; --muted: #6b7280;
+        }
+        [data-theme="light"] {
+            --bg: #f0f2f7; --surface: #ffffff; --surface2: #f5f7fb;
+            --border: #dde1ed; --accent: #00b87a; --accent2: #0099cc;
+            --accent3: #e03e3e; --text: #1a1d2e; --muted: #7b829a;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background: var(--bg); color: var(--text);
+            min-height: 100vh; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; padding: 24px;
+        }
+        body::before {
+            content: ''; position: fixed; inset: 0; pointer-events: none;
+            background-image:
+                linear-gradient(rgba(79,255,176,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(79,255,176,0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        .logo {
+            font-family: 'Syne', 'Noto Sans KR', sans-serif;
+            font-size: 26px; font-weight: 800;
+            color: var(--accent); letter-spacing: -0.5px;
+            margin-bottom: 40px; position: relative; z-index: 1;
+        }
+
+        .card {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 16px; padding: 48px 40px;
+            max-width: 440px; width: 100%; text-align: center;
+            position: relative; z-index: 1;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+        }
+
+        .icon-wrap {
+            width: 72px; height: 72px; border-radius: 50%;
+            background: rgba(255,107,107,.1); border: 1.5px solid rgba(255,107,107,.3);
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 28px;
+        }
+        .icon-wrap svg { width: 34px; height: 34px; stroke: var(--accent3); }
+
+        h1 { font-size: 20px; font-weight: 700; margin-bottom: 12px; color: var(--text); }
+
+        p { font-size: 14px; color: var(--text); line-height: 1.8; margin-bottom: 32px; }
+
+        .btn-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+        .btn {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 12px 26px; border-radius: 10px;
+            font-size: 14px; font-weight: 700; cursor: pointer;
+            border: none; text-decoration: none;
+            font-family: 'Noto Sans KR', sans-serif;
+            transition: opacity .18s, transform .18s;
+        }
+        .btn:hover { opacity: .85; transform: translateY(-1px); }
+        .btn:active { transform: translateY(0); }
+
+        .btn-primary {
+            background: var(--accent); color: #0a0c10;
+        }
+        .btn-ghost {
+            background: transparent; border: 1px solid var(--border);
+            color: var(--muted);
+        }
+
+        .divider { border: none; border-top: 1px solid var(--border); margin: 28px 0 20px; }
+
+        .support-text { font-size: 12px; color: var(--muted); }
+        .support-text a { color: var(--accent2); text-decoration: none; }
+        .support-text a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div class="logo">NeoBank</div>
+
+    <div class="card">
+        <div class="icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+                <line x1="12" y1="9" x2="12" y2="13"/>
+                <line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+        </div>
+
+        <h1>잘못된 접근입니다.</h1>
+        <p>서버에서 요청을 처리하는 중 문제가 발생했습니다.<br>정상적인 값을 입력하거나, 문제가 지속되면<br>고객센터로 문의해 주세요.</p>
+
+        <div class="btn-row">
+            <button class="btn btn-primary" onclick="history.back()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="15 18 9 12 15 6"/>
+                </svg>
+                이전으로 돌아가기
+            </button>
+            <a class="btn btn-ghost" href="/index.html">홈으로</a>
+        </div>
+
+        <hr class="divider">
+        <p class="support-text">
+            문제가 계속된다면 <a href="mailto:support@neobank.kr">support@neobank.kr</a>로 문의해 주세요.
+        </p>
+    </div>
+</body>
+</html>

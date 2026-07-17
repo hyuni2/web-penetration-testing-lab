@@ -1,0 +1,88 @@
+/* ══════════════════════════════
+   NEOBANK — THEME VARIABLES
+   Light / Dark mode CSS variables
+══════════════════════════════ */
+
+/* ── DARK MODE (default) ── */
+:root,
+[data-theme="dark"] {
+  --bg: #0a0c10;
+  --surface: #12151c;
+  --surface2: #1a1e28;
+  --border: #252a38;
+  --accent: #4fffb0;
+  --accent2: #3dd9f5;
+  --accent3: #ff6b6b;
+  --text: #e8eaf0;
+  --text-strong: #ffffff;
+  --muted: #6b7280;
+  --card-glow: 0 0 40px rgba(79,255,176,0.06);
+  --shadow: 0 4px 24px rgba(0,0,0,0.4);
+  --grid-line: rgba(79,255,176,0.03);
+  --nav-bg: rgba(10,12,16,0.85);
+  --toggle-icon: '🌙';
+  --scrollbar-thumb: #252a38;
+  --input-bg: #1a1e28;
+}
+
+/* ── LIGHT MODE ── */
+[data-theme="light"] {
+  --bg: #f0f2f7;
+  --surface: #ffffff;
+  --surface2: #f5f7fb;
+  --border: #dde1ed;
+  --accent: #00b87a;
+  --accent2: #0099cc;
+  --accent3: #e03e3e;
+  --text: #1a1d2e;
+  --text-strong: #0a0c10;
+  --muted: #7b829a;
+  --card-glow: 0 0 40px rgba(0,184,122,0.08);
+  --shadow: 0 4px 24px rgba(0,0,0,0.10);
+  --grid-line: rgba(0,184,122,0.04);
+  --nav-bg: rgba(255,255,255,0.92);
+  --toggle-icon: '☀️';
+  --scrollbar-thumb: #dde1ed;
+  --input-bg: #f5f7fb;
+}
+
+/* ══════════════════════════════
+   BASE RESET & GLOBAL
+══════════════════════════════ */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+html { color-scheme: dark light; }
+
+body {
+  font-family: 'Noto Sans KR', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  transition: background .3s ease, color .3s ease;
+}
+
+/* Grid noise background */
+body::before {
+  content:'';
+  position:fixed; inset:0;
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events:none;
+  z-index:0;
+  transition: opacity .3s;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 3px; }
+
+/* Theme transition on all major elements */
+.card, .sidebar, nav, .stat-card, .auth-box,
+.account-card, .post-item, .modal, .info-item,
+input, select, textarea, .tx-item, .quick-btn {
+  transition: background .3s ease, border-color .3s ease, color .3s ease, box-shadow .3s ease;
+}

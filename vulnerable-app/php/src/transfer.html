@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NeoBank — 송금</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=DM+Mono:wght@400;500&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/theme.css">
+<link rel="stylesheet" href="/css/layout.css">
+<link rel="stylesheet" href="/css/dashboard.css">
+<link rel="stylesheet" href="/css/pages.css">
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">NeoBank</div>
+  <div class="nav-right">
+    <div style="display:flex;align-items:center;gap:8px">
+      <span class="theme-icon" onclick="toggleTheme()" style="cursor:pointer;font-size:16px">🌙</span>
+      <div class="theme-toggle" onclick="toggleTheme()"></div>
+    </div>
+    <div class="nav-user">
+      <div class="nav-avatar" id="navAvatar">K</div>
+      <span id="navName">user</span>
+    </div>
+    <div id="sessionTimer" style="display:flex;align-items:center;gap:6px;font-family:'DM Mono',monospace;font-size:13px;color:var(--accent);background:rgba(79,255,176,0.08);border:1px solid rgba(79,255,176,0.2);padding:5px 12px;border-radius:6px">
+      <span style="font-size:11px;color:var(--muted)">세션</span>
+      <span id="timerDisplay">10:00</span>
+    </div>
+    <button class="btn-logout" onclick="doLogout()">로그아웃</button>
+  </div>
+</nav>
+
+<div class="sidebar">
+  <div class="sidebar-section">홈</div>
+  <ul class="sidebar-menu">
+    <li><a href="/dashboard.html" id="menu-dashboard"><span class="sidebar-icon">🏠</span> 대시보드</a></li>
+  </ul>
+  <div class="sidebar-section">금융</div>
+  <ul class="sidebar-menu">
+    <li><a href="/account.html"  id="menu-account"><span class="sidebar-icon">🏦</span> 계좌 조회</a></li>
+    <li><a href="/transfer.html" id="menu-transfer"><span class="sidebar-icon">💸</span> 송금</a></li>
+    <li><a href="/history.html"  id="menu-history"><span class="sidebar-icon">📋</span> 거래 내역</a></li>
+  </ul>
+  <div class="sidebar-section">고객</div>
+  <ul class="sidebar-menu">
+    <li><a href="/chatbot.html" id="menu-chatbot"><span class="sidebar-icon">🤖</span> 챗봇 상담</a></li>
+    <li><a href="/board.html"   id="menu-board"><span class="sidebar-icon">📝</span> 문의 게시판</a></li>
+    <li><a onclick="gotoMypage()" id="menu-mypage" style="cursor:pointer"><span class="sidebar-icon">👤</span> 마이페이지</a></li>
+  </ul>
+</div>
+
+<div class="main">
+  <div class="page active" id="transferPage">
+    <div class="page-header"><h1>송금</h1><p>안전하고 빠르게 송금하세요.</p></div>
+    <div class="transfer-grid">
+      <div class="card">
+        <div class="card-title">송금 정보 입력</div>
+        <div class="form-group" style="margin-top:16px">
+          <label>출금 계좌</label><select id="txFromAcc"></select>
+        </div>
+        <div class="form-group">
+          <label>수취 은행</label>
+          <select id="txBank">
+            <option>NeoBank</option><option>국민은행</option><option>신한은행</option>
+            <option>하나은행</option><option>우리은행</option><option>카카오뱅크</option>
+          </select>
+        </div>
+        <div class="form-group"><label>수취 계좌번호</label><input type="text" id="txToAcc" placeholder="ex) 1000-0002"></div>
+        <div class="form-group"><label>수취인 이름</label><input type="text" id="txToName" placeholder="수취인 이름"></div>
+        <div class="form-group"><label>송금 금액</label><input type="number" id="txAmount" placeholder="0" oninput="updateSummary()"></div>
+        <div class="form-group">
+          <label>메모 <span style="color:var(--muted);font-size:11px">(수취인 통장 표시)</span></label>
+          <input type="text" id="txMemo" placeholder="ex) 밥값" oninput="updateSummary()">
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="card-title">송금 확인</div>
+          <div class="transfer-summary" style="margin-top:16px">
+            <div class="transfer-row"><span class="label">수취은행</span><span class="value" id="sumBank">-</span></div>
+            <div class="transfer-row"><span class="label">수취계좌</span><span class="value" id="sumAcc">-</span></div>
+            <div class="transfer-row"><span class="label">수취인</span><span class="value" id="sumName">-</span></div>
+            <div class="transfer-row"><span class="label">금액</span><span class="value" id="sumAmt" style="color:var(--accent)">₩0</span></div>
+            <div class="transfer-row"><span class="label">메모</span><span class="value" id="sumMemo" style="color:var(--muted)">없음</span></div>
+          </div>
+          <button class="btn-primary" onclick="doTransfer()">송금하기</button>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <div class="card-title">자주 보낸 계좌</div>
+          <div style="margin-top:12px"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="verifyModal">
+  <div class="modal">
+    <div class="modal-title">🔒 본인 확인</div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:16px">마이페이지 접근을 위해 비밀번호를 입력하세요.</p>
+    <div id="verifyError" class="error-msg" style="display:none"></div>
+    <div class="form-group"><label>비밀번호</label><input type="password" id="verifyPw" placeholder="현재 비밀번호"></div>
+    <div class="modal-foot">
+      <button class="btn-secondary" onclick="closeVerifyModal()">취소</button>
+      <button class="btn-primary" onclick="doVerifyPassword()">확인</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="/js/api.js"></script>
+<script src="/js/app.js"></script>
+<script src="/js/transfer.js"></script>
+</body>
+</html>

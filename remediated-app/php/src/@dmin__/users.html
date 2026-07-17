@@ -1,0 +1,239 @@
+﻿<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NeoBank Admin — 회원 관리</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=DM+Mono:wght@400;500&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">
+    <div class="nav-logo">NeoBank</div>
+    <div class="nav-badge">Admin</div>
+  </div>
+  <div class="nav-right">
+    <span class="theme-icon" onclick="toggleTheme()" style="cursor:pointer;font-size:15px">🌙</span>
+    <div class="theme-toggle" onclick="toggleTheme()"></div>
+    <div class="nav-admin" id="navAdminName">관리자</div>
+    <div class="nav-avatar" id="navAvatar">A</div>
+    <button class="btn-sm" onclick="doLogout()">로그아웃</button>
+  </div>
+</nav>
+
+<div class="sidebar">
+  <div class="sidebar-section">대시보드</div>
+  <ul class="sidebar-menu">
+    <li><a href="/@dmin__/index.html" id="menu-dashboard"><span class="s-icon">📊</span> 개요</a></li>
+  </ul>
+  <div class="sidebar-section">관리</div>
+  <ul class="sidebar-menu">
+    <li><a href="/@dmin__/users.html" id="menu-users"><span class="s-icon">👥</span> 회원 관리</a></li>
+    <li><a href="/@dmin__/transactions.html" id="menu-transactions"><span class="s-icon">💸</span> 거래 내역</a></li>
+    <li><a href="/@dmin__/fds.html" id="menu-fds"><span class="s-icon">🚨</span> FDS 로그<span class="s-badge" id="fdsBadge">-</span></a></li>
+    <li><a href="/@dmin__/board.html" id="menu-board"><span class="s-icon">📝</span> 게시판 관리</a></li>
+  </ul>
+  <div class="sidebar-section">링크</div>
+  <ul class="sidebar-menu">
+    <li><a href="/index.html" target="_blank"><span class="s-icon">🌐</span> 사용자 사이트</a></li>
+  </ul>
+</div>
+
+<div class="main">
+  <div class="page">
+    <div class="page-header">
+      <h1>회원 관리</h1>
+      <p>전체 회원 조회 및 상태 관리</p>
+    </div>
+    <div class="card">
+      <div class="toolbar">
+        <input class="search-box" id="userSearch" placeholder="🔍  아이디 또는 이메일 검색..." oninput="searchUsers()">
+        <span style="font-size:13px;color:var(--muted)">총 <b id="userTotal" style="color:var(--text)">0</b>명</span>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+              <tr>
+                  <th>ID</th><th>아이디</th><th>이메일</th><th>계좌번호</th>
+                  <th>잔액</th><th>상세주소</th> <th>역할</th><th>가입일</th><th>관리</th>
+              </tr>
+          </thead>
+          <tbody id="userTableBody"></tbody>
+        </table>
+      </div>
+      <div class="pagination" id="userPagination"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 잔액 조정 모달 -->
+<div class="modal-overlay" id="balanceModal">
+  <div class="modal">
+    <div class="modal-title">💰 잔액 조정</div>
+    <input type="hidden" id="balUserId">
+    <div class="form-group">
+      <label>대상 회원</label>
+      <input type="text" id="balUsername" readonly style="opacity:.6">
+    </div>
+    <div class="form-group">
+      <label>조정 금액 (음수 입력 시 차감)</label>
+      <input type="number" id="balAmount" placeholder="ex) 100000 또는 -50000">
+    </div>
+    <div class="form-group">
+      <label>사유</label>
+      <input type="text" id="balReason" placeholder="ex) 이벤트 지급, 오류 보정 등">
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('balanceModal')">취소</button>
+      <button class="btn btn-primary" onclick="submitBalance()">적용</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="/js/admin.js"></script>
+<script>
+let userPage = 1, userQuery = '';
+let userSearchTimer;
+
+function searchUsers() {
+    clearTimeout(userSearchTimer);
+    userSearchTimer = setTimeout(() => {
+        userQuery = document.getElementById('userSearch').value.trim();
+        userPage = 1;
+        loadUsers();
+    }, 400);
+}
+
+// async function loadUsers(page = userPage) {
+//     userPage = page;
+//     const res = await api(`/api/admin.php?action=users&page=${page}&q=${encodeURIComponent(userQuery)}`);
+//     if (!res.ok) return;
+
+//     document.getElementById('userTotal').textContent = res.total;
+//     document.getElementById('userTableBody').innerHTML = res.users.map(u => `
+//         <tr>
+//             <td class="mono">${u.id}</td>
+//             <td><b>${u.username}</b></td>
+//             <td style="color:var(--muted)">${u.email || '-'}</td>
+//             <td class="mono">${u.account_number || '-'}</td>
+//             <td class="mono" style="color:var(--accent3)">${fmtMoney(u.balance ?? 0)}</td>
+//             <td>
+//                 <span class="badge ${u.role==='admin'?'badge-red':u.role==='locked'?'badge-gray':'badge-blue'}">
+//                     ${u.role}
+//                 </span>
+//             </td>
+            
+//             <td style="color:var(--muted)">${fmtDate(u.created_at)}</td>
+//             <td>
+//                 <div style="display:flex;gap:6px;flex-wrap:wrap">
+//                     <button class="btn btn-ghost" onclick="openBalanceModal(${u.id},'${u.username}')">💰 잔액</button>
+//                     ${u.role !== 'admin' ? `
+//                         <button class="btn ${u.role==='locked'?'btn-success':'btn-danger'}"
+//                             onclick="toggleUserStatus(${u.id},'${u.role==='locked'?'active':'locked'}','${u.username}')">
+//                             ${u.role === 'locked' ? '🔓 활성화' : '🔒 잠금'}
+//                         </button>
+//                         <button class="btn btn-danger" onclick="deleteUser(${u.id},'${u.username}')">🗑 삭제</button>
+//                     ` : ''}
+//                 </div>
+//             </td>
+//         </tr>
+//     `).join('');
+//     renderPagination('userPagination', res.total, 15, page, loadUsers);
+// }
+
+async function loadUsers(page = userPage) {
+    userPage = page;
+    const res = await api(`/api/admin.php?action=users&page=${page}&q=${encodeURIComponent(userQuery)}`);
+    if (!res.ok) return;
+
+    document.getElementById('userTotal').textContent = res.total;
+    document.getElementById('userTableBody').innerHTML = res.users.map(u => `
+        <tr>
+            <td class="mono">${u.id}</td>
+            <td><b>${u.username}</b></td>
+            <td style="color:var(--muted)">${u.email || '-'}</td>
+            <td class="mono">${u.account_number || '-'}</td>
+            <td class="mono" style="color:var(--accent3)">${fmtMoney(u.balance ?? 0)}</td>
+            
+            <td style="font-size: 12px; color: var(--muted)">${u.address_detail || '-'}</td>
+            
+            <td>
+                <span class="badge ${u.role==='admin'?'badge-red':u.role==='locked'?'badge-gray':'badge-blue'}">
+                    ${u.role}
+                </span>
+            </td>
+            <td style="color:var(--muted)">${fmtDate(u.created_at)}</td>
+            <td>
+                <div style="display:flex;gap:6px;flex-wrap:wrap">
+                    <button class="btn btn-ghost" onclick="openBalanceModal(${u.id},'${u.username}')">💰 잔액</button>
+                    ${u.role !== 'admin' ? `
+                        <button class="btn ${u.role==='locked'?'btn-success':'btn-danger'}"
+                            onclick="toggleUserStatus(${u.id},'${u.role==='locked'?'active':'locked'}','${u.username}')">
+                            ${u.role === 'locked' ? '🔓 활성화' : '🔒 잠금'}
+                        </button>
+                        <button class="btn btn-danger" onclick="deleteUser(${u.id},'${u.username}')">🗑 삭제</button>
+                    ` : ''}
+                </div>
+            </td>
+        </tr>
+    `).join('');
+
+    renderPagination('userPagination', res.total, 15, page, loadUsers);
+}
+
+async function toggleUserStatus(userId, status, username) {
+    if (!confirm(`${username} 님을 ${status === 'locked' ? '잠금' : '활성화'} 처리하시겠습니까?`)) return;
+    const res = await api('/api/admin.php?action=user_status', {
+        method:'POST', body: JSON.stringify({ user_id: userId, status })
+    });
+    if (!res.ok) { toast(res.error, 'error'); return; }
+    toast('✅ ' + res.message);
+    loadUsers();
+}
+
+async function deleteUser(userId, username) {
+    if (!confirm(`⚠️ ${username} 님을 정말 삭제하시겠습니까?\n계좌 정보도 함께 삭제됩니다.`)) return;
+    const res = await api('/api/admin.php?action=delete_user', {
+        method:'POST', body: JSON.stringify({ user_id: userId })
+    });
+    if (!res.ok) { toast(res.error, 'error'); return; }
+    toast('✅ ' + res.message);
+    loadUsers();
+}
+
+function openBalanceModal(userId, username) {
+    document.getElementById('balUserId').value   = userId;
+    document.getElementById('balUsername').value = username;
+    document.getElementById('balAmount').value   = '';
+    document.getElementById('balReason').value   = '';
+    document.getElementById('balanceModal').classList.add('show');
+}
+
+async function submitBalance() {
+    const userId = document.getElementById('balUserId').value;
+    const amount = parseFloat(document.getElementById('balAmount').value);
+    const reason = document.getElementById('balReason').value.trim();
+    if (!amount) { toast('금액을 입력하세요.', 'error'); return; }
+    const res = await api('/api/admin.php?action=adjust_balance', {
+        method:'POST', body: JSON.stringify({ user_id: userId, amount, reason })
+    });
+    if (!res.ok) { toast(res.error, 'error'); return; }
+    toast('✅ ' + res.message);
+    closeModal('balanceModal');
+    loadUsers();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    requireAdmin(() => {
+        initAdminNav('users');
+        loadUsers();
+    });
+});
+</script>
+</body>
+</html>

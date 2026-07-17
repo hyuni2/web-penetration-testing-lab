@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unauthorized Access</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            color: #333;
+            text-align: center;
+            padding: 50px;
+        }
+        h1 {
+            color: #d9534f;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            max-width: 600px;
+            margin: auto;
+        }
+        .message {
+            font-size: 1.2em;
+            margin-bottom: 20px;
+        }
+
+        #gameCanvas {
+            background-color: #eee;
+            border: 2px solid #333;
+            display: block;
+            margin: 20px auto;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        #hint-section {
+            display: none; 
+            margin-top: 40px;
+            min-height: 30px;
+        }
+
+        .hint-text {
+            color: rgba(0,0,0,0);
+            user-select: all;
+            -webkit-user-select: all;
+            -moz-user-select: all;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .hint-text::selection {
+            background: #007bff;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Mini Game</h1>
+        <p>잘못된 경로로 접속하셨습니다.</p>
+        <p>그치만 <b>10점</b>만 내고 가실래요 ?</p>
+        <p>좋은 일이 생길지도 ..</p>
+
+        <canvas id="gameCanvas" width="500" height="150"></canvas>
+        <p style="color: #888; font-size: 0.8em;">[Space바] 또는 [클릭]으로 점프!</p>
+
+        <div id="hint-section">
+            <span class="hint-text">관리자의 비밀 경로는 `40 64 6d 69 6e 5f 5f` 입니다.</span>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById("gameCanvas");
+        const ctx = canvas.getContext("2d");
+        const hintSection = document.getElementById("hint-section");
+
+        let score = 0;
+        let gameRunning = true;
+        let isWon = false;
+
+        let player = { x: 50, y: 120, w: 30, h: 30, dy: 0, jumpPower: -10, ground: true };
+        let obstacle = { x: 550, y: 120, w: 20, h: 30, speed: 6 };
+
+        function draw() {
+            if (!gameRunning) return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = "#333";
+            ctx.font = "bold 18px Arial";
+            ctx.fillText("Score: " + score, 20, 30);
+
+            ctx.fillStyle = "#d9534f";
+            ctx.fillRect(player.x, player.y, player.w, player.h);
+
+            ctx.fillStyle = "#333";
+            ctx.fillRect(obstacle.x, obstacle.y, obstacle.w, obstacle.h);
+
+            if (!player.ground) {
+                player.dy += 0.6; 
+                player.y += player.dy;
+                if (player.y >= 120) {
+                    player.y = 120;
+                    player.ground = true;
+                }
+            }
+
+            obstacle.x -= obstacle.speed;
+            if (obstacle.x < -obstacle.w) {
+                obstacle.x = 550 + Math.random() * 100;
+                score++;
+                obstacle.speed += 0.2;
+                if (score >= 10) winGame();
+            }
+
+            if (player.x < obstacle.x + obstacle.w &&
+                player.x + player.w > obstacle.x &&
+                player.y < obstacle.y + obstacle.h &&
+                player.y + player.h > obstacle.y) {
+                gameOver();
+            }
+            requestAnimationFrame(draw);
+        }
+
+        function jump() {
+            if (player.ground && gameRunning) {
+                player.dy = player.jumpPower;
+                player.ground = false;
+            } else if (!gameRunning && !isWon) {
+                resetGame();
+            }
+        }
+
+        function gameOver() {
+            gameRunning = false;
+            ctx.fillStyle = "rgba(0,0,0,0.6)";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "white";
+            ctx.font = "20px Arial";
+            ctx.textAlign = "center";
+            ctx.fillText("Game Over! Click to Retry", canvas.width/2, canvas.height/2);
+            ctx.textAlign = "start";
+        }
+
+        function winGame() {
+            gameRunning = false;
+            isWon = true;
+            ctx.fillStyle = "rgba(40, 167, 69, 0.8)";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "white";
+            ctx.font = "20px Arial";
+            ctx.textAlign = "center";
+            ctx.fillText("Mission Complete!", canvas.width/2, canvas.height/2);
+            
+            // 힌트 영역 출력
+            hintSection.style.display = "block";
+        }
+
+        function resetGame() {
+            score = 0;
+            obstacle.x = 550;
+            obstacle.speed = 6;
+            gameRunning = true;
+            draw();
+        }
+
+        window.addEventListener("keydown", (e) => { if(e.code === "Space") { e.preventDefault(); jump(); } });
+        canvas.addEventListener("mousedown", jump);
+        draw();
+    </script>
+</body>
+</html>
